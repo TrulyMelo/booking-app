@@ -17,8 +17,6 @@ input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-r
 button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
 .hidden{display:none}
 #deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
-
-/* ===== THEMED CARD - USED BY ALL 10 ===== */
 .themed{border-radius:20px;padding:0;overflow:hidden;border:3px solid var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .themed .t-top{background:var(--top);color:white;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;letter-spacing:1px;text-transform:uppercase}
 .themed .t-top span:last-child{background:var(--accent);color:var(--btnText);padding:4px 10px;border-radius:999px}
@@ -35,6 +33,10 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 .gallery{display:flex;gap:8px;margin:12px 0}
 .gallery img{width:33.33%;height:90px;object-fit:cover;border-radius:10px;border:2px solid white}
 .italian-strip{height:10px;background:linear-gradient(90deg,#008c45 0 33%,#ffffff 33% 66%,#cd212a 66% 100%)}
+.noshow{background:#ffe0b2;border-left:6px solid #e65100;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;margin:10px 0}
+.confirmbox{background:#e8f5e9;border-left:6px solid #2e7d32;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;margin:10px 0}
+.confirmcheck{display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid #ddd;padding:12px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.4}
+.confirmcheck input{width:20px;height:20px;margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -62,6 +64,28 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 <option>10</option><option>12</option><option>15</option><option>20</option>
 </select>
 <p id="deposit"></p>
+
+<div class="confirmbox">
+<b>✅ Confirm 1 Hour Before:</b><br>
+- The restaurant will message you <b>1 hour before</b> your booking.<br>
+- You must reply <b>YES</b> to confirm you are still coming.<br>
+- <b>No reply = booking auto-cancels</b> and your table is given to walk-in customers.<br>
+- This stops the restaurant losing customers while waiting for someone who never shows up.
+</div>
+
+<div class="noshow">
+<b>⚠️ No-Show Protection for the Restaurant:</b><br>
+- Your table is held for <b>20 minutes</b> after your booking time.<br>
+- If you don't arrive / don't call in 20 minutes, the table is given to walk-in customers.<br>
+- If you cancel <b>less than 20 minutes before</b> or don't show up, your deposit is <b>lost</b> — the restaurant keeps it for the lost table.<br>
+- If you arrive on time, your deposit comes off your bill.
+</div>
+
+<label class="confirmcheck">
+<input type="checkbox" id="confirmAgree">
+<span>I understand: I must reply <b>YES 1 hour before</b> my booking, or my booking will be <b>auto-cancelled</b> and my deposit may be lost.</span>
+</label>
+
 <button id="bookBtn" onclick="book()">Request booking on WhatsApp</button>
 <p id="msg"></p>
 </div>
@@ -80,7 +104,7 @@ const restaurants = [
   theme:{bg:"#2b1a12",text:"#fff8ec",top:"#c1272d",accent:"#ffc72c",btnText:"#2b1a12",badge:"Since 1967 • Family Favourite",slogan:"Every Occasion Deserves a Spur Celebration!",tags:"🥩 Steak|🍖 Ribs|🍔 Burgers|👨‍👩‍👧 Family",img:"https://res.cloudinary.com/spur-group/image/upload/f_auto,fl_lossy/f_webp/q_auto/uploads/images/categories/01K319FKHVPNTQME7P54M0CCX6.jpg",site:"https://www.spursteakranches.com/za/"}
  },
  {
-  name:"【entity-RocoMamas¦canonical_name=RocoMamas】 Vaal Mall", area:"Vanderbijlpark", type:"Burgers • Ribs • Milkshakes",
+  name:" 【entity-RocoMamas¦canonical_name=RocoMamas】 Vaal Mall", area:"Vanderbijlpark", type:"Burgers • Ribs • Milkshakes",
   address:"Shop 33, Vaal Mall, Barrage Rd, Vanderbijlpark, 1911", phone:"+27104936062", whatsapp:null, lat:-26.70904938, lng:27.82399948,
   theme:{bg:"#111111",text:"#ffffff",top:"#ff6b00",accent:"#ff6b00",btnText:"white",badge:"Smashburger • Ribs • Wings",slogan:"Custom-built smashburgers, ribs & wings — made your way.",tags:"🍔 Smashburger|🍖 Ribs|🍗 Wings|🥤 Milkshakes",img:"https://www.mallguide.co.za/uploadimages/mall_197/_RDF7942_20190123133621_large.jpg",site:"https://rocomamas.co.za/"}
  },
@@ -156,9 +180,12 @@ function choose(i){
   document.getElementById("bookTitle").textContent = "Book at " + selected.name;
   document.getElementById("bookBtn").textContent = selected.whatsapp ? "Request booking on WhatsApp" : "Call restaurant to book";
   document.getElementById("msg").textContent = selected.whatsapp ? "" : "This restaurant uses a landline (" + selected.phone + "), so WhatsApp is not available. Tap to call.";
+  document.getElementById("confirmAgree").checked = false;
   updateDeposit();
   document.getElementById("booking").scrollIntoView({behavior:"smooth"});
 }
+
+// KEPT: R250 / R100 - NOT 20%
 function depositAmount(){
   const p = Number(document.getElementById("people").value);
   if(p >= 10) return 250;
@@ -169,7 +196,7 @@ function updateDeposit(){
   const d = depositAmount();
   document.getElementById("deposit").textContent = d === 0
     ? "No deposit needed for this table size."
-    : "Restaurant may ask for a deposit to confirm: R" + d + " (ask the restaurant - Hlala does not collect payment. Free cancellation 4+ hours before, if restaurant agrees.)";
+    : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Free cancellation 20+ minutes before. If you no-show or cancel less than 20 minutes before, deposit is lost - restaurant keeps it for the lost table.)";
 }
 function book(){
   const name = document.getElementById("name").value.trim();
@@ -181,7 +208,12 @@ function book(){
     document.getElementById("msg").textContent = "Please fill in your name, date and time.";
     return;
   }
-  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0AMy Number: ${myPhone}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ALocation: ${selected.address}%0ACoordinates: ${selected.lat}, ${selected.lng}%0AGoogle Maps: https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}%0ADeposit: R${depositAmount()}%0APlease confirm if available. - via Hlala`;
+  // NEW: Must agree to 1-hour confirm rule
+  if(!document.getElementById("confirmAgree").checked){
+    document.getElementById("msg").textContent = "Please tick the box: you must reply YES 1 hour before, or your booking auto-cancels.";
+    return;
+  }
+  const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0AMy Number: ${myPhone}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ALocation: ${selected.address}%0ACoordinates: ${selected.lat}, ${selected.lng}%0AGoogle Maps: https://www.google.com/maps/search/?api=1&query=${selected.lat},${selected.lng}%0ADeposit: R${depositAmount()}%0A✅ CONFIRM RULE: Please message me 1 hour before. I will reply YES to confirm. If I don't reply YES, please auto-cancel my booking and give my table to walk-ins.%0ANo-Show Rule: Table held 20 mins only, then released. Deposit lost if no-show / cancel <20 mins before.%0APlease confirm if available. - via Hlala`;
   if(selected.whatsapp){
     window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
   } else {
