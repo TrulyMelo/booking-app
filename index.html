@@ -311,7 +311,10 @@ function suggestedTheme(age){
   return "young";
 }
 function setTheme(theme){
-  document.body.dataset.theme=theme;
+ document.body.dataset.theme=theme;
+  const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
+  if(u){u.theme=theme;localStorage.setItem("hlalaUser",JSON.stringify(u));}
+  document.getElementById("themePick").value=theme;
 }
  let currentRole="customer";
 function getBookings(){return JSON.parse(localStorage.getItem("hlalaBookings")||"[]");}
@@ -393,10 +396,7 @@ setRole("customer");
  window.setRole=setRole;
  window.setStatus=setStatus;
  window.renderDash=renderDash;
-  const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
-  if(u){u.theme=theme;localStorage.setItem("hlalaUser",JSON.stringify(u));}
-  document.getElementById("themePick").value=theme;
-}
+  
 function showUser(u){
   document.getElementById("loggedOut").classList.add("hidden");
   document.getElementById("loggedIn").classList.remove("hidden");
