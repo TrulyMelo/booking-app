@@ -37,6 +37,22 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 .confirmbox{background:#e8f5e9;border-left:6px solid #2e7d32;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;margin:10px 0}
 .confirmcheck{display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid #ddd;padding:12px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.4}
 .confirmcheck input{width:20px;height:20px;margin:2px 0 0}
+ #authCard{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
+#authCard h2{margin:0 0 6px}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.secondary{background:#eee!important;color:#222!important}
+#holiday{display:none;padding:16px;border-radius:18px;margin:14px 0;text-align:center;font-weight:bold;font-size:18px}
+body[data-theme="young"]{background:#0f0f14;color:#fff}
+body[data-theme="young"] header{background:linear-gradient(135deg,#ff2e88,#7c3aed)}
+body[data-theme="young"] .card,body[data-theme="young"] #authCard{background:#1b1b24;color:#fff}
+body[data-theme="classic"]{background:#f3e9d2;color:#3b2a1a;font-family:Georgia,serif}
+body[data-theme="classic"] header{background:#4a2c17}
+body[data-theme="classic"] header p{color:#e8c87a}
+body[data-theme="easy"]{background:#fff;color:#000;font-size:20px}
+body[data-theme="easy"] input,body[data-theme="easy"] select{font-size:20px;padding:18px}
+body[data-theme="easy"] button{font-size:21px;padding:20px}
+body[data-theme="easy"] header{background:#003366}
 </style>
 </head>
 <body>
@@ -46,6 +62,41 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 </header>
 
 <div class="wrap">
+ <div id="holiday"></div>
+
+<div id="authCard">
+  <div id="loggedOut">
+    <h2>👋 Join Hlala</h2>
+    <p>Save your details, get birthday treats, book faster. Or just scroll and book as a guest.</p>
+    <input id="suName" placeholder="Your name">
+    <input id="suPhone" placeholder="WhatsApp number e.g. 0821234567">
+    <input id="suEmail" type="email" placeholder="Email">
+    <label>Your date of birth</label>
+    <input id="suDob" type="date">
+    <input id="suPass" type="password" placeholder="Create password (prototype only, don't use your real one)">
+    <div class="row">
+      <button onclick="signup()">Sign up</button>
+      <button class="secondary" onclick="login()">Log in</button>
+    </div>
+    <p id="authMsg"></p>
+  </div>
+  <div id="loggedIn" class="hidden">
+    <h2 id="welcome"></h2>
+    <p id="themeInfo"></p>
+    <label>App style</label>
+    <select id="themePick" onchange="setTheme(this.value)">
+      <option value="young">Modern / Aesthetic</option>
+      <option value="normal">Normal</option>
+      <option value="classic">Classic Vintage</option>
+      <option value="easy">Easy Read (big text)</option>
+    </select>
+    <div class="row" style="margin-top:8px">
+      <button class="secondary" onclick="previewHoliday('christmas')">🎄 Test Christmas</button>
+      <button class="secondary" onclick="previewHoliday('valentines')">❤️ Test Valentine's</button>
+    </div>
+    <button class="secondary" style="margin-top:8px" onclick="logout()">Log out</button>
+  </div>
+</div>
 <input id="search" placeholder="Search restaurant or area, e.g. Sebokeng" oninput="render()">
 <div id="list"></div>
 
@@ -225,6 +276,87 @@ function book(){
   }
 }
 document.getElementById("date").min = new Date().toISOString().split("T")[0];
+ function ageFrom(dob){
+  const t=new Date(), b=new Date(dob);
+  let a=t.getFullYear()-b.getFullYear();
+  if(t < new Date(t.getFullYear(),b.getMonth(),b.getDate())) a--;
+  return a;
+}
+function suggestedTheme(age){
+  if(age>=55) return "easy";
+  if(age>=35) return "normal";
+  return "young";
+}
+function setTheme(theme){
+  document.body.dataset.theme=theme;
+  const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
+  if(u){u.theme=theme;localStorage.setItem("hlalaUser",JSON.stringify(u));}
+  document.getElementById("themePick").value=theme;
+}
+function showUser(u){
+  document.getElementById("loggedOut").classList.add("hidden");
+  document.getElementById("loggedIn").classList.remove("hidden");
+  const age=ageFrom(u.dob);
+  document.getElementById("welcome").textContent="Sawubona, "+u.name.split(" ")[0]+" 👋";
+  document.getElementById("themeInfo").textContent="Age "+age+" • We picked a style for you, change it anytime below.";
+  setTheme(u.theme||suggestedTheme(age));
+  document.getElementById("name").value=u.name;
+  document.getElementById("phone").value=u.phone;
+  checkBirthday(u);
+}
+function signup(){
+  const u={
+    name:document.getElementById("suName").value.trim(),
+    phone:document.getElementById("suPhone").value.trim(),
+    email:document.getElementById("suEmail").value.trim().toLowerCase(),
+    dob:document.getElementById("suDob").value
+  };
+  if(!u.name||!u.phone||!u.email||!u.dob){
+    document.getElementById("authMsg").textContent="Fill in name, WhatsApp, email and date of birth.";
+    return;
+  }
+  u.theme=suggestedTheme(ageFrom(u.dob));
+  localStorage.setItem("hlalaUser",JSON.stringify(u));
+  showUser(u);
+}
+function login(){
+  const email=document.getElementById("suEmail").value.trim().toLowerCase();
+  const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
+  if(u && u.email===email) showUser(u);
+  else document.getElementById("authMsg").textContent="No account with that email on this device yet. Sign up first.";
+}
+function logout(){
+  localStorage.removeItem("hlalaUser");
+  location.reload();
+}
+function previewHoliday(kind){
+  const h=document.getElementById("holiday");
+  h.style.display="block";
+  if(kind==="christmas"){
+    h.style.background="linear-gradient(135deg,#0b3d2e,#cd212a)";h.style.color="white";
+    h.textContent="🎄 Merry Christmas! Book your Christmas lunch table early.";
+  }else{
+    h.style.background="linear-gradient(135deg,#ff2e88,#ff8fab)";h.style.color="white";
+    h.textContent="❤️ Valentine's is coming. Book a table for two before it's full.";
+  }
+  h.scrollIntoView({behavior:"smooth"});
+}
+function checkBirthday(u){
+  const t=new Date(), b=new Date(u.dob);
+  if(t.getDate()===b.getDate() && t.getMonth()===b.getMonth()){
+    const h=document.getElementById("holiday");
+    h.style.display="block";h.style.background="#ffc72c";h.style.color="#222";
+    h.textContent="🎂 Happy birthday "+u.name.split(" ")[0]+"! Show this at the restaurant for your birthday treat.";
+  }
+}
+function autoHoliday(){
+  const t=new Date(), m=t.getMonth()+1, d=t.getDate();
+  if(m===12 && d<=26) previewHoliday("christmas");
+  else if(m===2 && d<=14) previewHoliday("valentines");
+}
+const saved=JSON.parse(localStorage.getItem("hlalaUser")||"null");
+if(saved) showUser(saved);
+autoHoliday();
 render();
 </script>
 </body>
