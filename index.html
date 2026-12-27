@@ -108,6 +108,17 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
     <button class="secondary" style="margin-top:8px" onclick="logout()">Log out</button>
   </div>
 </div>
+<div id="dash">
+  <h2>📊 Dashboard</h2>
+  <p>Prototype switcher. In the real app, your login decides this automatically.</p>
+  <div class="roles">
+    <button id="role-customer" onclick="setRole('customer')">👤 Customer</button>
+    <button id="role-restaurant" onclick="setRole('restaurant')">🍽️ Restaurant</button>
+    <button id="role-developer" onclick="setRole('developer')">🛠️ Developer (Me)</button>
+  </div>
+  <select id="dashRestaurant" class="hidden" onchange="renderDash()"></select>
+  <div id="dashContent"></div>
+</div>
 <input id="search" placeholder="Search restaurant or area, e.g. Sebokeng" oninput="render()">
 <div id="list"></div>
 
@@ -280,6 +291,7 @@ function book(){
     return;
   }
   const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0AMy Number: ${myPhone}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ADeposit:R${depositAmount()}%0A✅ CONFIRM RULE: Please message me 1 hour before. I will reply YES to confirm. If I don't reply YES, please auto-cancel my booking and give my table to walk-ins.%0ANo-Show Rule: Table held 20 mins only, then released. Deposit lost if no-show / cancel <20 mins before.%0APlease confirm if available. - via Hlala`;
+ saveBooking();
   if(selected.whatsapp){
     window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
   } else {
@@ -300,6 +312,83 @@ function suggestedTheme(age){
 }
 function setTheme(theme){
   document.body.dataset.theme=theme;
+ let currentRole="customer";
+function getBookings(){return JSON.parse(localStorage.getItem("hlalaBookings")||"[]");}
+function saveBooking(){
+  const b={
+    id:Date.now(),
+    restaurant:selected.name,
+    customer:document.getElementById("name").value.trim(),
+    phone:document.getElementById("phone").value.trim(),
+    date:document.getElementById("date").value,
+    time:document.getElementById("time").value,
+    people:document.getElementById("people").value,
+    status:"pending"
+  };
+  const all=getBookings();all.unshift(b);
+  localStorage.setItem("hlalaBookings",JSON.stringify(all));
+  renderDash();
+}
+function setStatus(id,status){
+  const all=getBookings().map(b=>b.id===id?{...b,status}:b);
+  localStorage.setItem("hlalaBookings",JSON.stringify(all));
+  renderDash();
+}
+function bookingCard(b,buttons){
+  return `<div class="booking">
+    <b>${b.restaurant}</b> <span class="badge">${b.status}</span><br>
+    👤 ${b.customer} • ${b.phone}<br>
+    📅 ${b.date} at ${b.time} • ${b.people} people<br>
+    ${buttons}
+  </div>`;
+}
+function setRole(role){
+  currentRole=role;
+  ["customer","restaurant","developer"].forEach(r=>
+    document.getElementById("role-"+r).classList.toggle("active",r===role));
+  document.getElementById("dashRestaurant").classList.toggle("hidden",role!=="restaurant");
+  renderDash();
+}
+function renderDash(){
+  const box=document.getElementById("dashContent");
+  const all=getBookings();
+  const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
+
+  if(currentRole==="customer"){
+    const mine=u?all.filter(b=>b.phone===u.phone||b.customer===u.name):all;
+    box.innerHTML="<h3>My Bookings</h3>"+(mine.length?
+      mine.map(b=>bookingCard(b,`
+        <button onclick="setStatus(${b.id},'late')">⏰ I'm Late</button>
+        <button class="secondary" onclick="setStatus(${b.id},'cancelled')">Cancel</button>`)).join("")
+      :"<p>No bookings yet. Book a table below and it will appear here.</p>");
+  }
+
+  if(currentRole==="restaurant"){
+    const name=document.getElementById("dashRestaurant").value;
+    const mine=all.filter(b=>b.restaurant===name);
+    box.innerHTML=`<h3>${name}: Bookings (${mine.length})</h3>`+(mine.length?
+      mine.map(b=>bookingCard(b,`
+        <button onclick="setStatus(${b.id},'confirmed')">✅ Confirm</button>
+        <button onclick="setStatus(${b.id},'arrived')">🪑 Arrived</button>
+        <button class="secondary" onclick="setStatus(${b.id},'no-show')">No-show</button>
+        <button class="secondary" onclick="setStatus(${b.id},'declined')">Decline</button>`)).join("")
+      :"<p>No bookings for this restaurant yet.</p>");
+  }
+
+  if(currentRole==="developer"){
+    box.innerHTML=`<h3>Developer Overview</h3>
+      <div class="stats">
+        <div class="stat"><b>${restaurants.length}</b>Restaurants</div>
+        <div class="stat"><b>${all.length}</b>Bookings</div>
+        <div class="stat"><b>${all.filter(b=>b.status==="no-show").length}</b>No-shows</div>
+      </div>`+(all.length?
+      all.map(b=>bookingCard(b,"")).join("")
+      :"<p>No bookings in the system yet.</p>");
+  }
+}
+document.getElementById("dashRestaurant").innerHTML=
+  restaurants.map(r=>`<option>${r.name}</option>`).join("");
+setRole("customer");
   const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
   if(u){u.theme=theme;localStorage.setItem("hlalaUser",JSON.stringify(u));}
   document.getElementById("themePick").value=theme;
