@@ -112,9 +112,9 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
   <h2>📊 Dashboard</h2>
   <p>Prototype switcher. In the real app, your login decides this automatically.</p>
   <div class="roles">
-    <button id="role-customer" onclick="setRole('customer')">👤 Customer</button>
-    <button id="role-restaurant" onclick="setRole('restaurant')">🍽️ Restaurant</button>
-    <button id="role-developer" onclick="setRole('developer')">🛠️ Developer (Me)</button>
+    <button type="button" id="role-customer" onclick="setRole('customer')">👤 Customer</button>
+    <button type="button" id="role-restaurant" onclick="setRole('restaurant')">🍽️ Restaurant</button>
+    <button type="button" id="role-developer" onclick="setRole('developer')">🛠️ Developer (Me)</button>
   </div>
   <select id="dashRestaurant" class="hidden" onchange="renderDash()"></select>
   <div id="dashContent"></div>
@@ -292,6 +292,7 @@ function book(){
   }
   const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0AMy Number: ${myPhone}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ADeposit:R${depositAmount()}%0A✅ CONFIRM RULE: Please message me 1 hour before. I will reply YES to confirm. If I don't reply YES, please auto-cancel my booking and give my table to walk-ins.%0ANo-Show Rule: Table held 20 mins only, then released. Deposit lost if no-show / cancel <20 mins before.%0APlease confirm if available. - via Hlala`;
   if(selected.whatsapp){
+   try{ saveBooking(); }catch(e){ console.log("Save failed:", e);}
     window.open(`https://wa.me/${selected.whatsapp}?text=${text}`, "_blank");
   } else {
     window.location.href = `tel:${selected.phone}`;
