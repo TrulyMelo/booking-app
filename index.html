@@ -389,6 +389,9 @@ function renderDash(){
 document.getElementById("dashRestaurant").innerHTML=
   restaurants.map(r=>`<option>${r.name}</option>`).join("");
 setRole("customer");
+ window.setRole=setRole;
+ window.setStatus=setStatus;
+ window.renderDash=renderDash;
   const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
   if(u){u.theme=theme;localStorage.setItem("hlalaUser",JSON.stringify(u));}
   document.getElementById("themePick").value=theme;
