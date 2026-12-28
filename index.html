@@ -131,11 +131,11 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
 <input id="name" placeholder="Your name">
 <input id="phone" placeholder="Your WhatsApp number">
 <label>Date</label>
-<input id="date" type="date">
+<input id="date" type="date" onchange="checkTakenTables()">
 <label>Time</label>
-<input id="time" type="time">
+<input id="time" type="time" onchange="checkTakenTables()">
 <label>How many people?</label>
-<select id="people" onchange="updateDeposit();updateTableLayout()">
+<select id="people" onchange="updateDeposit();updateTableLayout();checkTakenTables()">
 <option>2</option><option>3</option><option>4</option>
 <option>5</option><option>6</option><option>8</option>
 <option>10</option><option>12</option><option>15</option><option>20</option>
@@ -321,6 +321,36 @@ function updateDeposit(){
     ? "No deposit needed for this table size."
     : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Cancel or don't reply 1 hour before = refunded. Reply YES then don't show up = deposit lost.)";
 }
+ async function checkTakenTables(){
+  const date=document.getElementById("date").value;
+  const time=document.getElementById("time").value;
+  if(!date||!time||!selected)return;
+  updateTableLayout();
+  const {data,error}=await sb.from("bookings")
+    .select("table_type")
+    .eq("restaurant",selected.name)
+    .eq("date",date)
+    .eq("time",time)
+    .neq("status","cancelled");
+  if(error){console.log(error);return;}
+  const taken=(data||[]).map(r=>(r.table_type||"").split(" ")[0]);
+  document.querySelectorAll(".tbl").forEach(t=>{
+    const code=t.textContent.match(/T\d+/)[0];
+    if(taken.includes(code)){
+      t.disabled=true;
+      t.style.opacity="0.35";
+      t.style.textDecoration="line-through";
+      t.classList.remove("picked");
+      if(selectedTable.startsWith(code)){
+        selectedTable="";
+        document.getElementById("tableChosen").textContent="That table was just taken, please choose another";
+      }
+    }else{
+      t.style.textDecoration="none";
+    }
+  });
+}
+
 function book(){
  if(!localStorage.getItem("hlalaUser")){
   alert("Please sign up or log in first");
