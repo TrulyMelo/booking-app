@@ -368,7 +368,8 @@ function renderDash(){
   box.innerHTML="<h3>My Bookings</h3><p>Log in to see your bookings.</p>";
   return;
 }
-const mine=all.filter(b=>b.phone===u.phone||b.customer===u.name);
+const today=new Date().toLocaleDateString("en-CA");
+const mine=all.filter(b=>(b.phone===u.phone||b.customer===u.name)&&b.date>=today);
 
     box.innerHTML="<h3>My Bookings</h3>"+(mine.length?
       mine.map(b=>bookingCard(b,`
