@@ -276,7 +276,7 @@ function updateDeposit(){
     : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Cancel or don't reply 1 hour before = refunded. Reply YES then don't show up = deposit lost.)";
 }
 function book(){
- if(localStorage.getItem("hlalaUser")){
+ if(!localStorage.getItem("hlalaUser")){
   alert("Please sign up or log in first");
   window.scrollTo({top:0,behavior:"smooth"});
   return;
@@ -323,7 +323,7 @@ function setTheme(theme){
 }
  let currentRole="customer";
 function getBookings(){return JSON.parse(localStorage.getItem("hlalaBookings")||"[]");}
-function saveBooking(){
+async function saveBooking(){
   const b={
     id:Date.now(),
     restaurant:selected.name,
@@ -337,6 +337,18 @@ function saveBooking(){
   const all=getBookings();all.unshift(b);
   localStorage.setItem("hlalaBookings",JSON.stringify(all));
   renderDash();
+
+  const {error}=await sb.from("bookings").insert({
+    restaurant:b.restaurant,
+    customer_name:b.customer,
+    phone:b.phone,
+    date:b.date,
+    time:b.time,
+    guests:parseInt(b.people),
+    status:"pending",
+    booking_code:String(b.id).slice(-6)
+  });
+  if(error){console.log("DB save failed:",error.message);}
 }
 function setStatus(id,status){
   const all=getBookings().map(b=>b.id===id?{...b,status}:b);
@@ -473,6 +485,13 @@ const saved=JSON.parse(localStorage.getItem("hlalaUser")||"null");
 if(saved) showUser(saved);
 autoHoliday();
 render();
+</script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient(
+  'https://ibdwwthcpqucbcgllljj.supabase.co',
+  'sb_publishable_EO1WkRbhhG7jYuMHSzPbOw_MejUj94B'
+);
 </script>
 </body>
 </html>
