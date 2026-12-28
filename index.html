@@ -16,7 +16,7 @@ input,select{width:100%;padding:14px;margin:7px 0;border:1px solid #ddd;border-r
 .tag{display:inline-block;background:#ffe0b2;padding:5px 10px;border-radius:999px;font-size:13px}
 button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
 .hidden{display:none}
-#deposit{background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
+#deposit{color:#222 !important;background:#fff3e0;padding:13px;border-radius:12px;font-weight:bold}
 .themed{border-radius:20px;padding:0;overflow:hidden;border:3px solid var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .themed .t-top{background:var(--top);color:white;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;letter-spacing:1px;text-transform:uppercase}
 .themed .t-top span:last-child{background:var(--accent);color:var(--btnText);padding:4px 10px;border-radius:999px}
@@ -35,7 +35,7 @@ button{width:100%;background:#e65100;color:white;border:0;padding:15px;border-ra
 .italian-strip{height:10px;background:linear-gradient(90deg,#008c45 0 33%,#ffffff 33% 66%,#cd212a 66% 100%)}
 .noshow{color:#222 !important;background:#ffe0b2;border-left:6px solid #e65100;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;margin:10px 0}
 .confirmbox{color:#222 !important;background:#e8f5e9;border-left:6px solid #2e7d32;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;margin:10px 0}
-.confirmcheck{display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid #ddd;padding:12px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.4}
+.confirmcheck{color:#222 !important;display:flex;gap:10px;align-items:flex-start;background:white;border:1px solid #ddd;padding:12px;border-radius:12px;margin:10px 0;font-size:14px;line-height:1.4}
 .confirmcheck input{width:20px;height:20px;margin:2px 0 0}
  #authCard{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #0001}
 #authCard h2{margin:0 0 6px}
@@ -276,7 +276,7 @@ function updateDeposit(){
     : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Cancel or don't reply 1 hour before = refunded. Reply YES then don't show up = deposit lost.)";
 }
 function book(){
- if(localStorage.getItem("HlalaUser")){
+ if(localStorage.getItem("hlalaUser")){
   alert("Please sign up or log in first");
   window.scrollTo({top:0,behavior:"smooth"});
   return;
