@@ -67,6 +67,7 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
  .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
 .tbl{padding:10px 4px;border:2px solid #ccc;border-radius:10px;background:#fff;color:#222;cursor:pointer}
 .tbl.picked{border-color:#2e7d32;background:#e8f5e9;font-weight:bold}
+.partyNote{background:#fff8e1;color:#222;border:1px solid #ffe082;border-radius:10px;padding:10px;margin:10px 0;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -134,11 +135,12 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
 <label>Time</label>
 <input id="time" type="time">
 <label>How many people?</label>
-<select id="people" onchange="updateDeposit()">
+<select id="people" onchange="updateDeposit();updateTableLayout()">
 <option>2</option><option>3</option><option>4</option>
 <option>5</option><option>6</option><option>8</option>
 <option>10</option><option>12</option><option>15</option><option>20</option>
 </select>
+ <div class="partyNote">🍽️ <b>Groups of 6 or fewer</b> can choose their own table below.<br>👥 <b>Groups of 7 or more:</b> no need to choose, the restaurant will arrange tables together for your party.</div>
  <p><b>Choose your table:</b></p>
 <div class="tables">
 <button type="button" class="tbl" onclick="selectTable(this,'T1 · Window · 2 seats')">🪟<br>T1<br><small>2 seats</small></button>
@@ -292,6 +294,27 @@ function selectTable(btn,label){
   selectedTable=label;
   document.getElementById("tableChosen").textContent="Selected: "+label;
 }
+ function updateTableLayout(){
+  const n=parseInt(document.getElementById("people").value);
+  const grid=document.querySelector(".tables");
+  const msg=document.getElementById("tableChosen");
+  if(n>=7){
+    grid.style.display="none";
+    selectedTable="Large party ("+n+") - restaurant to arrange";
+    msg.textContent="👥 For groups of 7+, the restaurant will arrange tables together for your party.";
+  }else{
+    grid.style.display="grid";
+    selectedTable="";
+    msg.textContent="No table selected yet";
+    document.querySelectorAll(".tbl").forEach(t=>{
+      const seats=parseInt(t.textContent.match(/(\d+) seats/)[1]);
+      const fits=seats>=n;
+      t.disabled=!fits;
+      t.style.opacity=fits?"1":"0.35";
+      t.classList.remove("picked");
+    });
+  }
+}
 function updateDeposit(){
   const d = depositAmount();
   document.getElementById("deposit").textContent = d === 0
@@ -317,6 +340,9 @@ function book(){
   if(!document.getElementById("confirmAgree").checked){
     document.getElementById("msg").textContent = "Please tick the box: you must reply YES 1 hour before, or your booking auto-cancels.";
     return;
+  }
+ if(parseInt(document.getElementById("people").value)<=6 && !selectedTable){
+    alert("Please choose a table");return;
   }
   const text = `Hello ${selected.name}, I would like to book a table.%0AName: ${name}%0AMy Number: ${myPhone}%0ADate: ${date}%0ATime: ${time}%0APeople: ${people}%0ADeposit:R${depositAmount()}%0A✅ CONFIRM RULE: Please message me 1 hour before. I will reply YES to confirm. If I don't reply YES, please auto-cancel my booking and give my table to walk-ins.%0ANo-Show Rule: Table held 20 mins only, then released. Deposit lost if no-show / cancel <20 mins before.%0APlease confirm if available. - via Hlala`;
   if(selected.whatsapp){
