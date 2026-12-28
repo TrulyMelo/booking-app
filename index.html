@@ -276,6 +276,11 @@ function updateDeposit(){
     : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Cancel or don't reply 1 hour before = refunded. Reply YES then don't show up = deposit lost.)";
 }
 function book(){
+ if(localStorage.getItem("HlalaUser")){
+  alert("Please sign up or log in first");
+  window.scrollTo({top:0,behavior:"smooth"});
+  return;
+ }
   const name = document.getElementById("name").value.trim();
   const myPhone = document.getElementById("phone").value.trim();
   const date = document.getElementById("date").value;
@@ -359,7 +364,12 @@ function renderDash(){
   const u=JSON.parse(localStorage.getItem("hlalaUser")||"null");
 
   if(currentRole==="customer"){
-    const mine=u?all.filter(b=>b.phone===u.phone||b.customer===u.name):all;
+   if(!u){
+  box.innerHTML="<h3>My Bookings</h3><p>Log in to see your bookings.</p>";
+  return;
+}
+const mine=all.filter(b=>b.phone===u.phone||b.customer===u.name);
+
     box.innerHTML="<h3>My Bookings</h3>"+(mine.length?
       mine.map(b=>bookingCard(b,`
         <button onclick="setStatus(${b.id},'late')">⏰ I'm Late</button>
