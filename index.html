@@ -336,7 +336,7 @@ function updateDeposit(){
   const taken=(data||[]).map(r=>(r.table_type||"").split(" ")[0]);
   console.log("TAKEN:",taken,"RAW:",data,"ERR:",error);
   document.querySelectorAll(".tbl").forEach(t=>{
-   const code=t.textContent.trim().slice(0,2);
+   const code=t.textContent.match(/T\d/)[0];
    console.log("LOOP:",code,taken,taken.includes(code));
     if(taken.includes(code)){
       t.disabled=true;
