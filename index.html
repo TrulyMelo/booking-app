@@ -334,6 +334,7 @@ function updateDeposit(){
   
   if(error){console.log(error);return;}
   const taken=(data||[]).map(r=>(r.table_type||"").split(" ")[0]);
+  console.log("TAKEN:",taken,"RAW:",data,"ERR:",error);
   document.querySelectorAll(".tbl").forEach(t=>{
     const code=t.textContent.match(/T\d+/)[0];
     if(taken.includes(code)){
