@@ -330,8 +330,8 @@ function updateDeposit(){
     .select("table_type")
     .eq("restaurant",selected.name)
     .eq("date",date)
-    .eq("time",time)
-    .neq("status","cancelled");
+    .eq("time",time);
+  
   if(error){console.log(error);return;}
   const taken=(data||[]).map(r=>(r.table_type||"").split(" ")[0]);
   document.querySelectorAll(".tbl").forEach(t=>{
