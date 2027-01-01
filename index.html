@@ -341,8 +341,9 @@ let depositPaid = false;
 let paymentRef = "";
 
 function updatePaymentSection(){
-  const d = depositAmount();
   const section = document.getElementById("paySection");
+  if(!section) return; // payment HTML not added yet, don't crash
+  const d = depositAmount();
   if(d === 0){
     section.classList.add("hidden");
     depositPaid = true;
@@ -350,11 +351,14 @@ function updatePaymentSection(){
   }
   depositPaid = false;
   section.classList.remove("hidden");
-  document.getElementById("payAmountText").textContent = "Amount to pay now: R" + d + " • " + (selected ? selected.name : "");
-  document.getElementById("payBtn").disabled = true;
-  document.getElementById("payBtn").textContent = "Select a payment method first";
-  document.getElementById("paySuccess").classList.add("hidden");
-  document.getElementById("payMsg").textContent = "";
+  const amt = document.getElementById("payAmountText");
+  if(amt) amt.textContent = "Amount to pay now: R" + d + " • " + (selected ? selected.name : "");
+  const btn = document.getElementById("payBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "Select a payment method first"; }
+  const succ = document.getElementById("paySuccess");
+  if(succ) succ.classList.add("hidden");
+  const m = document.getElementById("payMsg");
+  if(m) m.textContent = "";
 }
 
 function resetPayment(){
@@ -364,16 +368,21 @@ function resetPayment(){
   paymentRef = "";
   document.querySelectorAll(".payMethods button").forEach(b=>b.classList.remove("picked"));
   document.querySelectorAll(".bankGrid button").forEach(b=>b.classList.remove("picked"));
-  document.getElementById("payInfo").classList.add("hidden");
-  document.getElementById("bankFields").classList.add("hidden");
-  document.getElementById("cardFields").classList.add("hidden");
-  document.getElementById("bankChosen").textContent = "No bank selected yet";
-  document.getElementById("paySuccess").classList.add("hidden");
-  document.getElementById("payMsg").textContent = "";
-  document.getElementById("payBtn").disabled = true;
-  document.getElementById("payBtn").textContent = "Select a payment method first";
+  const info = document.getElementById("payInfo");
+  if(info) info.classList.add("hidden");
+  const bankF = document.getElementById("bankFields");
+  if(bankF) bankF.classList.add("hidden");
+  const cardF = document.getElementById("cardFields");
+  if(cardF) cardF.classList.add("hidden");
+  const chosen = document.getElementById("bankChosen");
+  if(chosen) chosen.textContent = "No bank selected yet";
+  const succ = document.getElementById("paySuccess");
+  if(succ) succ.classList.add("hidden");
+  const m = document.getElementById("payMsg");
+  if(m) m.textContent = "";
+  const btn = document.getElementById("payBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "Select a payment method first"; }
 }
-
 function selectPayMethod(method){
   if(depositPaid) return;
   selectedPayMethod = method;
