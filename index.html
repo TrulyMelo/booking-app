@@ -68,19 +68,6 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
 .tbl{padding:10px 4px;border:2px solid #ccc;border-radius:10px;background:#fff;color:#222;cursor:pointer}
 .tbl.picked{border-color:#2e7d32;background:#e8f5e9;font-weight:bold}
 .partyNote{background:#fff8e1;color:#222;border:1px solid #ffe082;border-radius:10px;padding:10px;margin:10px 0;font-size:14px;line-height:1.5}
- /* Deposit Payment */
-.payBox{background:#f3e8ff;border:2px solid #7c3aed;border-radius:14px;padding:14px;margin:12px 0;color:#222}
-.payBox h3{margin:0 0 6px}
-.payMethods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.payMethods button{background:white;color:#222;border:2px solid #ddd;padding:12px;font-size:15px}
-.payMethods button.picked{border-color:#7c3aed;background:#ede9fe}
-.payInfo{background:white;border-radius:10px;padding:12px;font-size:14px;line-height:1.6;margin:10px 0}
-.paySuccess{background:#e8f5e9;border-left:6px solid #2e7d32;padding:12px;border-radius:10px;font-size:14px;line-height:1.5;margin:10px 0;color:#222}
-#payBtn{background:#7c3aed}
-#payBtn:disabled{background:#ccc}
-.bankGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.bankGrid button{background:white;color:#222;border:2px solid #ddd;padding:11px;font-size:14px}
-.bankGrid button.picked{border-color:#2e7d32;background:#e8f5e9}
 </style>
 </head>
 <body>
@@ -168,50 +155,6 @@ body[data-theme="young"] #dash{background:#1b1b24;color:#fff}
 <p id="tableChosen">No table selected yet</p>
 
 <p id="deposit"></p>
- <!-- PAYMENT METHOD FOR DEPOSIT -->
-<div id="paySection" class="payBox hidden">
-  <h3>💳 Pay Your Deposit</h3>
-  <p id="payAmountText" style="margin:4px 0 8px;font-weight:bold"></p>
-  <p style="font-size:14px;margin:0">Choose how you want to pay. Your deposit comes off your bill when you arrive.</p>
-  <div class="payMethods">
-    <button type="button" id="pay-card" onclick="selectPayMethod('Card')">💳 Card</button>
-    <button type="button" id="pay-eft" onclick="selectPayMethod('Instant EFT')">🏦 Instant EFT</button>
-    <button type="button" id="pay-payshap" onclick="selectPayMethod('PayShap')">⚡ PayShap</button>
-    <button type="button" id="pay-snapscan" onclick="selectPayMethod('SnapScan')">📱 SnapScan</button>
-  </div>
-  <div id="payInfo" class="payInfo hidden"></div>
-
-  <!-- BANKS - shows for Instant EFT + PayShap -->
-  <div id="bankFields" class="hidden">
-    <p style="font-weight:bold;margin:8px 0 4px">🏦 Choose your bank:</p>
-    <div class="bankGrid">
-      <button type="button" onclick="selectBank(this,'Capitec')">Capitec</button>
-      <button type="button" onclick="selectBank(this,'FNB')">FNB</button>
-      <button type="button" onclick="selectBank(this,'Standard Bank')">Standard Bank</button>
-      <button type="button" onclick="selectBank(this,'Absa')">Absa</button>
-      <button type="button" onclick="selectBank(this,'Nedbank')">Nedbank</button>
-      <button type="button" onclick="selectBank(this,'TymeBank')">TymeBank</button>
-      <button type="button" onclick="selectBank(this,'Discovery Bank')">Discovery Bank</button>
-      <button type="button" onclick="selectBank(this,'African Bank')">African Bank</button>
-    </div>
-    <p id="bankChosen" style="font-size:14px">No bank selected yet</p>
-  </div>
-
-  <!-- Card fields - only show for Card -->
-  <div id="cardFields" class="hidden">
-    <input id="cardName" placeholder="Name on card">
-    <input id="cardNumber" placeholder="Card number e.g. 1234 5678 9012 3456" inputmode="numeric" maxlength="19">
-    <div class="row">
-      <input id="cardExpiry" placeholder="MM/YY" maxlength="5">
-      <input id="cardCvv" placeholder="CVV" inputmode="numeric" maxlength="4">
-    </div>
-    <p style="font-size:13px;color:#666;margin:2px 0">Prototype only - do not use a real card in this demo.</p>
-  </div>
-
-  <button id="payBtn" onclick="payDeposit()" disabled>Select a payment method first</button>
-  <div id="paySuccess" class="paySuccess hidden"></div>
-  <p id="payMsg" style="font-size:14px;color:#c62828"></p>
-</div>
 
 <div class="confirmbox">
 <b>✅ Confirm 1 Hour Before:</b><br>
@@ -334,142 +277,6 @@ function choose(i){
   document.getElementById("msg").textContent = selected.whatsapp ? "" : "This restaurant uses a landline (" + selected.phone + "), so WhatsApp is not available. Tap to call.";
   document.getElementById("confirmAgree").checked = false;
   updateDeposit();
- // Deposit Payment Logic - PROTOTYPE ONLY
-let selectedPayMethod = "";
-let selectedBank = "";
-let depositPaid = false;
-let paymentRef = "";
-
-function updatePaymentSection(){
-  const section = document.getElementById("paySection");
-  if(!section) return; // payment HTML not added yet, don't crash
-  const d = depositAmount();
-  if(d === 0){
-    section.classList.add("hidden");
-    depositPaid = true;
-    return;
-  }
-  depositPaid = false;
-  section.classList.remove("hidden");
-  const amt = document.getElementById("payAmountText");
-  if(amt) amt.textContent = "Amount to pay now: R" + d + " • " + (selected ? selected.name : "");
-  const btn = document.getElementById("payBtn");
-  if(btn){ btn.disabled = true; btn.textContent = "Select a payment method first"; }
-  const succ = document.getElementById("paySuccess");
-  if(succ) succ.classList.add("hidden");
-  const m = document.getElementById("payMsg");
-  if(m) m.textContent = "";
-}
-
-function resetPayment(){
-  selectedPayMethod = "";
-  selectedBank = "";
-  depositPaid = false;
-  paymentRef = "";
-  document.querySelectorAll(".payMethods button").forEach(b=>b.classList.remove("picked"));
-  document.querySelectorAll(".bankGrid button").forEach(b=>b.classList.remove("picked"));
-  const info = document.getElementById("payInfo");
-  if(info) info.classList.add("hidden");
-  const bankF = document.getElementById("bankFields");
-  if(bankF) bankF.classList.add("hidden");
-  const cardF = document.getElementById("cardFields");
-  if(cardF) cardF.classList.add("hidden");
-  const chosen = document.getElementById("bankChosen");
-  if(chosen) chosen.textContent = "No bank selected yet";
-  const succ = document.getElementById("paySuccess");
-  if(succ) succ.classList.add("hidden");
-  const m = document.getElementById("payMsg");
-  if(m) m.textContent = "";
-  const btn = document.getElementById("payBtn");
-  if(btn){ btn.disabled = true; btn.textContent = "Select a payment method first"; }
-}
-function selectPayMethod(method){
-  if(depositPaid) return;
-  selectedPayMethod = method;
-  selectedBank = "";
-  document.querySelectorAll(".payMethods button").forEach(b=>b.classList.remove("picked"));
-  document.querySelectorAll(".bankGrid button").forEach(b=>b.classList.remove("picked"));
-  document.getElementById("bankChosen").textContent = "No bank selected yet";
-  const map = {"Card":"pay-card","Instant EFT":"pay-eft","PayShap":"pay-payshap","SnapScan":"pay-snapscan"};
-  document.getElementById(map[method]).classList.add("picked");
-  const info = document.getElementById("payInfo");
-  const cardFields = document.getElementById("cardFields");
-  const bankFields = document.getElementById("bankFields");
-  const d = depositAmount();
-  info.classList.remove("hidden");
-  document.getElementById("payMsg").textContent = "";
-  if(method === "Card"){
-    info.innerHTML = "<b>💳 Card payment</b><br>Pay R"+d+" now with 【entity-Visa¦canonical_name=Visa】 / 【entity-Mastercard¦canonical_name=Mastercard】. Your deposit is held by Hlala and comes off your bill.";
-    cardFields.classList.remove("hidden");
-    bankFields.classList.add("hidden");
-    document.getElementById("payBtn").disabled = false;
-    document.getElementById("payBtn").textContent = "Pay R" + d + " with Card";
-  } else if(method === "Instant EFT"){
-    info.innerHTML = "<b>🏦 Instant EFT</b><br>Pay R"+d+" from your bank app. Choose your bank below, then pay. Payment confirms instantly.";
-    cardFields.classList.add("hidden");
-    bankFields.classList.remove("hidden");
-    document.getElementById("payBtn").disabled = true;
-    document.getElementById("payBtn").textContent = "Choose your bank first";
-  } else if(method === "PayShap"){
-    info.innerHTML = "<b>⚡ PayShap</b><br>Pay R"+d+" instantly to <b>Hlala PayShap ID: HLALA</b>. Choose your bank below, then pay from your banking app.";
-    cardFields.classList.add("hidden");
-    bankFields.classList.remove("hidden");
-    document.getElementById("payBtn").disabled = true;
-    document.getElementById("payBtn").textContent = "Choose your bank first";
-  } else if(method === "SnapScan"){
-    info.innerHTML = "<b>📱 SnapScan</b><br>Pay R"+d+" by scanning the Hlala QR code at checkout. You will get a SnapScan receipt to show the restaurant.";
-    cardFields.classList.add("hidden");
-    bankFields.classList.add("hidden");
-    document.getElementById("payBtn").disabled = false;
-    document.getElementById("payBtn").textContent = "Pay R" + d + " with SnapScan";
-  }
-}
-
-function selectBank(btn, bank){
-  if(depositPaid) return;
-  selectedBank = bank;
-  document.querySelectorAll(".bankGrid button").forEach(b=>b.classList.remove("picked"));
-  btn.classList.add("picked");
-  document.getElementById("bankChosen").textContent = "Selected bank: " + bank;
-  document.getElementById("payBtn").disabled = false;
-  document.getElementById("payBtn").textContent = "Pay R" + depositAmount() + " with " + selectedPayMethod + " • " + bank;
-}
-
-function payDeposit(){
-  const d = depositAmount();
-  if(!selectedPayMethod){
-    document.getElementById("payMsg").textContent = "Please choose a payment method first.";
-    return;
-  }
-  if((selectedPayMethod === "Instant EFT" || selectedPayMethod === "PayShap") && !selectedBank){
-    document.getElementById("payMsg").textContent = "Please choose your bank first.";
-    return;
-  }
-  if(selectedPayMethod === "Card"){
-    const num = document.getElementById("cardNumber").value.replace(/\s/g,"");
-    const name = document.getElementById("cardName").value.trim();
-    const exp = document.getElementById("cardExpiry").value.trim();
-    const cvv = document.getElementById("cardCvv").value.trim();
-    if(!name || num.length < 15 || !exp || cvv.length < 3){
-      document.getElementById("payMsg").textContent = "Please fill in name, card number, expiry and CVV.";
-      return;
-    }
-  }
-  const btn = document.getElementById("payBtn");
-  btn.disabled = true;
-  btn.textContent = "Processing payment...";
-  setTimeout(()=>{
-    depositPaid = true;
-    paymentRef = "HLALA-" + Math.floor(100000 + Math.random()*900000);
-    const success = document.getElementById("paySuccess");
-    success.classList.remove("hidden");
-     const bankLine = selectedBank ? ` via ${selectedBank}` : "";
-  const payLine = depositAmount() > 0 ? `%0ADeposit: R${depositAmount()} - PAID via ${selectedPayMethod}${bankLine}%0APayment Ref: ${paymentRef}` : `%0ADeposit: R0 - No deposit needed`;
-    success.innerHTML = "<b>✅ Deposit Paid - R" + d + "</b><br>Method: " + selectedPayMethod + bankLine + "<br>Reference: <b>" + paymentRef + "</b><br>Keep this reference. Show it to the restaurant if they ask.";
-    btn.textContent = "✅ Paid - R" + d;
-    document.getElementById("payMsg").textContent = "";
-  }, 1200);
-}
   document.getElementById("booking").scrollIntoView({behavior:"smooth"});
 }
 
@@ -513,8 +320,6 @@ function updateDeposit(){
   document.getElementById("deposit").textContent = d === 0
     ? "No deposit needed for this table size."
     : "Deposit to confirm: R" + d + " (comes off your bill when you arrive. Cancel or don't reply 1 hour before = refunded. Reply YES then don't show up = deposit lost.)";
-   resetPayment();
-  updatePaymentSection();
 }
  async function checkTakenTables(){
   const date=document.getElementById("date").value;
@@ -526,7 +331,7 @@ function updateDeposit(){
     .eq("restaurant",selected.name)
     .eq("date",date)
     .eq("time",time);
-  
+ 
   if(error){console.log(error);return;}
   const taken=(data||[]).map(r=>(r.table_type||"").split(" ")[0]);
   console.log("TAKEN:",taken,"RAW:",data,"ERR:",error);
@@ -566,11 +371,6 @@ function book(){
   // NEW: Must agree to 1-hour confirm rule
   if(!document.getElementById("confirmAgree").checked){
     document.getElementById("msg").textContent = "Please tick the box: you must reply YES 1 hour before, or your booking auto-cancels.";
-    return;
-  }
-   if(depositAmount() > 0 && !depositPaid){
-    document.getElementById("msg").textContent = "Please pay your R" + depositAmount() + " deposit first using Card, Instant EFT, PayShap or SnapScan above.";
-    document.getElementById("paySection").scrollIntoView({behavior:"smooth"});
     return;
   }
  if(parseInt(document.getElementById("people").value)<=6 && !selectedTable){
@@ -701,7 +501,7 @@ setRole("customer");
  window.setRole=setRole;
  window.setStatus=setStatus;
  window.renderDash=renderDash;
-  
+ 
 function showUser(u){
   document.getElementById("loggedOut").classList.add("hidden");
   document.getElementById("loggedIn").classList.remove("hidden");
